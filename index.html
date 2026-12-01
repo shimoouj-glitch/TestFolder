@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Finger Drum Master - 指ドラム練習アプリ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="app-state-title" data-app-state="title">
+
+  <aside class="play-key-status" aria-label="操作キーと演奏キー"><span><b>SETUP</b> ↑↓ 選択　←→ 移動　<kbd>Space</kbd> 決定</span><span id="p1-key-status"><b>P1</b> A / S / D / F / G</span><span id="p2-key-status"><b>P2</b> J / K / L / ; / '</span><span><kbd>Space</kbd> 再開　<kbd>Esc</kbd> 緊急停止</span></aside>
+
+  <main id="app-shell">
+    <section class="start-dashboard" id="start-dashboard">
+      <div class="title-input-visual" id="title-input-visual" aria-live="polite">
+        <div class="input-visual-player">
+          <b>PLAYER 1</b>
+          <div class="input-visual-items">
+            <div class="input-visual-item" id="input-visual-p1-foot"><span class="input-visual-key">A</span><span class="input-visual-emoji">🦶</span><small>KICK</small></div>
+            <div class="input-visual-item" id="input-visual-p1-snare"><span class="input-visual-key">S</span><span class="input-visual-emoji">🥁</span><small>SNARE</small></div>
+            <div class="input-visual-item" id="input-visual-p1-hihat"><span class="input-visual-key">D</span><span class="input-visual-cymbals" aria-label="2枚のシンバル"><i></i><i></i></span><small>HI-HAT</small></div>
+          </div>
+        </div>
+        <div class="input-visual-center"><strong>PLAY STYLE</strong><small>キーを押すと演奏パーツがポップ表示</small></div>
+        <div class="input-visual-player p2">
+          <b>PLAYER 2</b>
+          <div class="input-visual-items">
+            <div class="input-visual-item" id="input-visual-p2-foot"><span class="input-visual-key">J</span><span class="input-visual-emoji">🦶</span><small>KICK</small></div>
+            <div class="input-visual-item" id="input-visual-p2-snare"><span class="input-visual-key">K</span><span class="input-visual-emoji">🥁</span><small>SNARE</small></div>
+            <div class="input-visual-item" id="input-visual-p2-hihat"><span class="input-visual-key">L</span><span class="input-visual-cymbals" aria-label="2枚のシンバル"><i></i><i></i></span><small>HI-HAT</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="start-copy">
+        <div class="eyebrow-row"><p class="eyebrow">FINGER DRUM MEMORY CHALLENGE</p><div class="device-status-row"><div id="midi-status" class="status-badge disconnected">MIDI: 未接続</div><div id="gamepad-status" class="status-badge disconnected">PAD: 未接続</div></div></div>
+        <h2 id="title-catchphrase">リズムを記憶して、叩こう</h2>
+        <p>83種類のリズムからパターンとレベルを選ぶだけ。4小節の演奏をタイミング判定し、スコアと正確度を表示します。</p>
+      </div>
+      <section id="title-drum-soundboard" class="title-drum-soundboard" aria-label="タイトル試奏パッド" role="dialog" aria-modal="true" hidden><button type="button" id="title-soundboard-close" class="title-soundboard-close">C / ESC　閉じる</button><div class="title-soundboard-head"><strong>ALL DRUM SOUNDS</strong><small>アイコンを押して全パーツを試奏　KEY P1: Q W E R T / A S D F G / Z X　P2: Y U I P [ ] / H J K L ; '　PAD: 十字キー=移動 / Start=決定・再開 / Back=停止・戻る / A〜RT=演奏</small></div><div class="title-soundboard-players"><div class="title-soundboard-player p1"><b>PLAYER 1</b><div id="title-soundboard-p1" class="title-soundboard-grid"></div></div><div class="title-soundboard-player p2"><b>PLAYER 2</b><div id="title-soundboard-p2" class="title-soundboard-grid"></div></div></div></section>
+<section class="title-wizard" aria-label="ゲーム開始設定">
+<div class="wizard-roll-preview" aria-label="選択中リズムの1小節ロール"><div id="wizard-roll-grid" class="wizard-roll-grid"></div></div>
+<div class="rhythm-context-menu" id="rhythm-context-menu" hidden><div class="rhythm-context-head"><strong>リズムを選択</strong><button type="button" id="rhythm-context-close" aria-label="閉じる">×</button></div><div id="rhythm-context-list" class="rhythm-context-list"></div></div>
+<div class="wizard-columns four-columns">
+<div class="wizard-pane active"><span class="wizard-step">1</span><h3>リズム</h3><button id="wizard-pattern-choice" class="wizard-choice"><strong id="wizard-pattern-name">8ビート</strong><small>↑↓ 83種類を選択</small></button><div class="wizard-touch-controls"><button type="button" data-rhythm-step="-1">▲ 前</button><button type="button" data-rhythm-step="1">▼ 次</button></div></div><div class="wizard-arrow">→</div>
+<div class="wizard-pane"><span class="wizard-step">2</span><h3>BPM</h3><div class="wizard-bpm-value"><strong id="wizard-bpm-value">90</strong></div><div class="wizard-touch-controls"><button type="button" data-bpm-step="-10">−10</button><button type="button" data-bpm-step="10">＋10</button></div></div><div class="wizard-arrow">→</div>
+<div class="wizard-pane"><span class="wizard-step">3</span><h3>遊び方</h3><button class="wizard-choice active" data-play-style="solo-normal">🎮 ひとりでリズム</button><button class="wizard-choice connect-choice" data-play-style="solo-connect">🔗 ひとりでコネクト</button><button class="wizard-choice" data-play-style="solo-endless">🎮 ひとりでエンドレス</button><button class="wizard-choice" data-play-style="duo-normal">🎮🎮 ふたりで通常</button><button class="wizard-choice" data-play-style="duo-endless">🎮🎮 ふたりでエンドレス</button></div><div class="wizard-arrow">→</div>
+<div class="wizard-pane level-wizard-pane"><span class="wizard-step">4</span><h3>レベル</h3><button class="wizard-choice active level-choice" data-wizard-level="guide"><strong>LEVEL 1　1小節前に表示</strong><small>次の小節のリズムを1小節前から確認して叩く</small></button><button class="wizard-choice level-choice" data-wizard-level="challenge"><strong>LEVEL 2　パターン名なし</strong><small>パターン名を隠し、譜面を見て叩く</small></button><button class="wizard-choice level-choice" data-wizard-level="memory"><strong>LEVEL 3　パターン名のみ</strong><small>譜面を隠し、パターン名だけを手掛かりに叩く</small></button>
+<div class="level-inline-preview" aria-live="polite">
+  <div id="level-shot" class="level-shot guide" aria-label="選択中レベルの画面イメージ">
+    <div class="level-shot-score"><i></i><i class="note"></i><i></i><i class="note"></i><i></i><i class="note"></i><i></i><i class="note"></i></div>
+    <div class="level-shot-playhead" aria-hidden="true"></div>
+    <div class="level-shot-sound" aria-hidden="true">🔊</div>
+    <div class="level-shot-status">譜面＋光＋音</div>
+  </div>
+  <strong id="level-preview-title">LEVEL 1　1小節前に表示</strong>
+  <p id="level-preview-text">次の小節のリズムを1小節前から確認して叩きます。</p>
+</div></div><div class="wizard-arrow">→</div><div class="wizard-pane wizard-start-pane"><span class="wizard-step">5</span><h3>スタート</h3><button type="button" id="wizard-practice" class="hero-start practice-start"><span class="start-choice-key">↑↓</span> 🥁 練習して確認</button><button type="button" id="wizard-start" class="hero-start"><span class="start-choice-key">Space</span> ▶ 本番スタート</button><small>練習中：Spaceで本番 / Escで設定へ戻る</small><label class="stage-preview-setting"><input type="checkbox" id="stage-preview-toggle" checked> 開始前にリズムを確認</label></div></div>
+<p id="wizard-help" class="wizard-help">↑↓ リズム選択　← 音を停止　→ BPMへ</p></section>
+      <div class="title-start-actions endless-actions">
+        <button type="button" id="practice-start" class="hero-start practice-start">🥁 練習して確認</button><button type="button" id="hero-start" class="hero-start">▶ 通常チャレンジ</button>
+        <button type="button" id="endless-solo-start" class="hero-start endless-start">🎮 1人エンドレス</button>
+        <button type="button" id="endless-start" class="hero-start endless-start">🎮🎮 2人エンドレス</button>
+      </div>
+      <p class="endless-help">エンドレスは4小節ごとにBPMが上がり、連続ミスでWARNINGになります。</p>
+      <div class="title-options">
+        <label class="checkbox-label countdown-setting title-countdown-setting">
+          <input type="checkbox" id="countdown-toggle" checked>
+          開始前に1小節のカウントを表示
+        </label>
+        <label class="checkbox-label player-setting">
+          <input type="checkbox" id="two-player-toggle">
+          🎮🎮 2人同時プレイ
+        </label>
+      </div>
+      <div id="shortcut-feedback" class="shortcut-feedback compact-feedback" aria-live="polite">8ビート - 90 BPM - ひとりでリズム - LEVEL 1 1小節前に表示</div>
+    </section>
+    <!-- コントロールパネル -->
+    <section class="controls-panel" id="game-settings">
+      <h2 class="settings-title">ゲーム設定</h2>
+      <div class="control-group">
+        <label for="game-element-select">ゲーム要素:</label><select id="game-element-select"><option value="basic">基本リズム</option><option value="variation">バリエーション</option><option value="fill">フィルイン</option><option value="ornament">オカズ</option><option value="intro">イントロ</option><option value="break">ブレイク</option><option value="ghost">ゴーストノート</option><option value="timefeel">ハーフタイム／ダブルタイム</option></select><label for="phrase-bars">フレーズ長:</label><select id="phrase-bars"><option value="1">1小節</option><option value="2">2小節</option><option value="4" selected>4小節</option><option value="8">8小節</option></select><label for="pattern-select">リズムパターン:</label>
+        <select id="pattern-select"></select>
+      </div>
+
+      <div class="control-group">
+        <label for="mode-select">練習モード:</label>
+        <select id="mode-select">
+          <option value="single">単体ループ（1パターン集中）</option>
+          <option value="progression">連続ステップアップ（2ビート→8ビート→16ビート...）</option>
+            <option value="game">覚えるゲーム（4小節・判定あり）</option>
+          <option value="endless">エンドレス対戦（BPM上昇・WARNING決着）</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>テンポ (BPM): <span id="bpm-display">90</span></label>
+        <div class="bpm-controls">
+          <button type="button" class="bpm-preset" data-bpm="75">ゆっくり (75)</button>
+          <button type="button" class="bpm-preset active" data-bpm="90">普通 (90)</button>
+          <button type="button" class="bpm-preset" data-bpm="135">早め (135)</button>
+          <input type="range" id="bpm-slider" min="50" max="180" value="90">
+        </div>
+      </div>
+
+      <div class="control-group" id="learning-level-group">
+        <label for="learning-level">覚え方レベル:</label>
+        <select id="learning-level">
+          <option value="guide">レベル1 見て聴いて</option>
+          <option value="challenge">レベル2 ガイド音なしで叩く</option>
+          <option value="memory">レベル3 記憶のみ</option>
+        </select>
+        <small id="learning-level-help">譜面・光・お手本音を使ってリズムを覚えます。</small>
+      </div>
+
+      <div class="control-group calibration-control">
+        <label for="offset-slider">判定調整: <span id="offset-display">0</span>ms</label>
+        <input type="range" id="offset-slider" min="-200" max="200" step="5" value="0">
+        <small>音に合わせて遅く判定される場合はプラス、早く判定される場合はマイナスへ調整</small>
+      </div>
+
+      <div class="control-group">
+        <label>画面配列 (タップ/クリック用):</label>
+        <div class="layout-toggle">
+          <button type="button" id="layout-daw" class="active">DAW / パッド配列</button>
+          <button type="button" id="layout-acoustic">生ドラム配置</button>
+        </div>
+      </div>
+
+      <div class="playback-actions">
+        <button type="button" id="btn-play" class="primary-btn">▶ 再生 / 練習開始</button>
+        <button type="button" id="btn-stop" class="secondary-btn">■ 停止</button>
+        <label class="checkbox-label">
+          <input type="checkbox" id="guide-sound-toggle" checked>
+          お手本ガイド音を鳴らす
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="name-display-toggle" checked>
+          ドラム名称・役割を表示
+        </label>
+      </div>
+    </section>
+
+
+    <!-- ゲームHUD -->
+    <section id="game-hud" class="game-hud dual-hud">
+      <div class="shared-hud"><span id="mode-display">TIME</span><strong id="bars-display">0 / 4</strong><span class="live-bpm">BPM <strong id="live-bpm-display">90</strong></span><div class="game-progress" role="progressbar" aria-label="進行状況" aria-valuemin="0" aria-valuemax="64" aria-valuenow="0"><div id="game-progress-fill" class="game-progress-fill"></div><div id="game-progress-playhead" class="game-progress-playhead"></div></div></div>
+      <div class="player-hud p1"><b>PLAYER 1</b><span>SCORE <strong id="score-p1">0</strong></span><span>COMBO <strong id="combo-p1">0</strong></span><span>ACC <strong id="accuracy-p1">100%</strong></span><div class="judge-stage"><div id="judge-character-p1" class="judge-character-pop" aria-live="polite"></div><div id="judge-p1" class="player-judge">READY</div></div><div id="warning-p1" class="player-warning" aria-live="assertive"></div><div id="history-p1" class="judge-history"></div></div>
+      <aside id="next-bar-preview" class="next-bar-preview" aria-live="polite"><div><small>NEXT BAR / 次の小節</small><strong id="next-bar-name">待機中</strong></div><div id="next-bar-mini-grid" class="next-bar-mini-grid" aria-label="次の小節の簡易譜面"></div></aside>
+      <div class="player-hud p2" id="hud-p2"><b>PLAYER 2</b><span>SCORE <strong id="score-p2">0</strong></span><span>COMBO <strong id="combo-p2">0</strong></span><span>ACC <strong id="accuracy-p2">100%</strong></span><div class="judge-stage"><div id="judge-character-p2" class="judge-character-pop" aria-live="polite"></div><div id="judge-p2" class="player-judge">READY</div></div><div id="warning-p2" class="player-warning" aria-live="assertive"></div><div id="history-p2" class="judge-history"></div></div>
+    </section>
+
+    <!-- パターン解説＆ステップ表示 -->
+    <section class="info-panel">
+      <div class="pattern-header">
+        <h2 id="current-pattern-title">8ビート（基本）</h2>
+        <span id="step-counter">待機中</span>
+      </div>
+      <p id="current-pattern-desc">ロックやポップスの基礎。ハイハットが8分音符を刻み、1・3拍目にバスドラム、2・4拍目にスネアが入ります。</p>
+      
+      <div id="practice-banner" class="practice-banner" hidden><strong>練習中・スコアには影響しません</strong><span>1小節ループ　↑↓：リズム変更　Space：本番開始　Esc：練習を停止</span></div>
+      <div id="learning-banner" class="learning-banner" hidden>
+        <strong id="learning-phase">覚えるゲーム</strong>
+        <span id="learning-instruction">お手本を見て、同じタイミングでパッドを叩こう。</span>
+      </div>
+
+      <!-- 16ステップのシーケンス視覚化 -->
+      <div class="roll-character-guide" aria-label="ロール判定キャラクター"><span>🐰 PERFECT</span><span>🐱 GREAT</span><span>🐥 GOOD</span><span>💤 MISS</span></div>
+      <div class="sequencer-grid" id="sequencer-grid"></div>
+    </section>
+
+    <!-- ドラムパッド / ドラムキットエリア -->
+    <section class="drum-stage dual-stage" id="instrument-surface">
+      <div class="face-to-face-divider" aria-hidden="true"><span>PLAYER 2</span><b>VS</b><span>PLAYER 1</span></div>
+      <article class="player-panel p1" id="player-panel-p1"><h3>PLAYER 1</h3><div class="dynamic-pads" id="pads-p1"></div></article>
+      <article class="player-panel p2" id="player-panel-p2"><h3>PLAYER 2</h3><div class="dynamic-pads" id="pads-p2"></div></article>
+    </section>
+
+    <!-- ドラム各パーツ名称解説 -->
+    <section class="glossary-panel" id="glossary-panel">
+      <h3>ドラムパーツ名称と役割リファレンス</h3>
+      <div class="glossary-grid" id="glossary-grid"></div>
+    </section>
+  </main>
+
+
+  <aside id="practice-pause-dialog" class="practice-pause-dialog" hidden role="dialog" aria-modal="false" aria-labelledby="practice-pause-title">
+    <strong id="practice-pause-title">再生を停止しました</strong>
+    <span>光っている音を正しく叩くと、次の音がある拍へ進みます</span>
+    <div><button type="button" id="btn-practice-resume"><kbd>Space</kbd> リズム再開</button><button type="button" id="btn-practice-exit"><kbd>Esc</kbd> タイトルへ</button></div>
+  </aside>
+  <aside id="stage-preview-dialog" class="stage-preview-dialog" hidden aria-live="polite">
+    <strong>STAGE PREVIEW</strong><span id="stage-preview-dialog-name">これから挑戦するリズム</span>
+    <small>↑↓ リズム変更　ドラムキーでステップ試打</small>
+    <div><button type="button" id="btn-stage-start"><kbd>Space / →</kbd> ゲーム開始</button><button type="button" id="btn-stage-exit"><kbd>Esc</kbd> タイトルへ</button></div>
+  </aside>
+  <div id="pause-overlay" class="pause-overlay" hidden>
+    <div class="pause-card">
+      <p class="pause-kicker">EMERGENCY STOP</p>
+      <h2>こそ練中</h2>
+      <p>時間と判定は停止中です。光っている音を正しく叩くと、次の音があるステップへ進みます。こっそり確認してから復帰できます。</p>
+      <p id="pause-count-display" class="pause-count-display">緊急停止 1回</p>
+      <div class="pause-actions">
+        <button type="button" id="btn-resume" class="primary-btn">Spaceでカウント再開</button>
+        <button type="button" id="btn-abort" class="secondary-btn">Escでもタイトルへ戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="countdown-overlay" class="countdown-overlay" hidden>
+    <div class="count-in-card">
+      <p class="count-in-label">PRE-ROLL / 開始前の1小節</p>
+      <div id="countdown-text">4</div>
+      <div class="count-in-beats" aria-label="開始前の拍">
+        <span data-count-beat="1"></span><span data-count-beat="2"></span>
+        <span data-count-beat="3"></span><span data-count-beat="4"></span>
+      </div>
+      <p class="count-in-next">次から演奏開始</p>
+    </div>
+  </div>
+<div id="result-modal" class="result-modal" hidden>
+    <div class="result-card">
+      <p class="result-kicker" id="result-kicker">CHALLENGE RESULT</p><p id="result-catchphrase" class="result-catchphrase">覚えて、叩こう</p><h2 id="result-rank">RANK A</h2>
+      <div class="result-score"><span class="result-player-name" id="result-player-name">P1</span><span class="result-score-value"><small>SCORE</small><strong id="result-score">0</strong></span><span class="result-score-accuracy"><small>ACC</small><strong id="result-accuracy">0%</strong></span></div>
+      <div class="result-stats">
+        <div class="result-judge perfect"><span>PERFECT</span><strong id="result-perfect">0</strong></div><div class="result-judge great"><span>GREAT</span><strong id="result-great">0</strong></div>
+        <div class="result-judge good"><span>GOOD</span><strong id="result-good">0</strong></div><div class="result-judge miss"><span>MISS</span><strong id="result-miss">0</strong></div>
+        <div class="result-combo"><span>MAX COMBO</span><strong id="result-combo">0</strong></div>
+      </div>
+      <div id="versus-result" class="versus-result" hidden></div>
+      <div id="result-pass-panel" class="result-pass-panel" hidden>
+        <p id="result-next-message">合格！ 次のリズムを確認できます</p>
+        <strong id="result-next-count">↑↓で選択　→ / Spaceで決定</strong>
+        <small id="result-next-name"></small>
+        <div class="result-input-head"><strong id="result-input-device">INPUT: KEYBOARD</strong><small>入力すると自動切替</small></div><div id="result-next-roll" class="result-next-roll" aria-label="次のリズムの譜面"></div>
+      </div>
+      <div id="result-actions" class="result-actions">
+        <button type="button" id="btn-preview-next" class="secondary-btn" hidden><kbd>P</kbd> 次のリズムを試聴</button>
+        <button type="button" id="btn-next-rhythm" class="primary-btn" hidden><kbd>Space / →</kbd> 次のリズムへ</button>
+        <button type="button" id="btn-retry" class="primary-btn"><kbd>R</kbd> もう一度</button>
+        <button type="button" id="btn-close-result" class="secondary-btn"><kbd>Esc</kbd> タイトルへ戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
